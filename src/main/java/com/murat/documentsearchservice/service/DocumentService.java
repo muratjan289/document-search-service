@@ -2,15 +2,21 @@ package com.murat.documentsearchservice.service;
 
 
 import com.murat.documentsearchservice.dto.CreateDocumentRequest;
+import com.murat.documentsearchservice.dto.DocumentPageResponse;
 import com.murat.documentsearchservice.dto.DocumentResponse;
+import com.murat.documentsearchservice.dto.UpdateDocumentRequest;
 import com.murat.documentsearchservice.entity.DocumentEntity;
 import com.murat.documentsearchservice.entity.DocumentStatus;
 import com.murat.documentsearchservice.exception.DocumentNotFoundException;
 import com.murat.documentsearchservice.repository.DocumentRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
+import javax.print.Doc;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -38,6 +44,40 @@ public class DocumentService {
         return mapToResponse(saved);
     }
 
+    public DocumentPageResponse getDocuments(int page , int size) {
+        PageRequest pageRequest = PageRequest.of(page, size);
+        Page<DocumentEntity> documentPage = documentRepository.findAll(pageRequest);
+
+        List<DocumentResponse> content = documentPage.getContent().stream()
+                .map(this::mapToResponse)
+                .toList();
+
+        return DocumentPageResponse.builder()
+                .content(content)
+                .page(documentPage.getNumber())
+                .size(documentPage.getSize())
+                .totalElements(documentPage.getTotalElements())
+                .totalPages(documentPage.getTotalPages())
+                .build();
+    }
+
+    public DocumentResponse updateDocument(UUID documentId, UpdateDocumentRequest request) {
+        DocumentEntity documentEntity = documentRepository.findById(documentId)
+                .orElseThrow(() -> new DocumentNotFoundException(documentId));
+
+        documentEntity.setTitle(request.getTitle());
+        documentEntity.setContent(request.getContent());
+        documentEntity.setDocumentType(request.getDocumentType());
+        documentEntity.setJurisdiction(request.getJurisdiction());
+        documentEntity.setStatus(DocumentStatus.INDEX_PENDING);
+        documentEntity.setUpdatedAt(Instant.now());
+
+        DocumentEntity updated = documentRepository.save(documentEntity);
+
+        return mapToResponse(updated);
+
+    }
+
     public DocumentResponse getById(UUID documentId) {
         DocumentEntity entity = documentRepository.findById(documentId)
                 .orElseThrow(() -> new DocumentNotFoundException(documentId));
@@ -59,6 +99,8 @@ public class DocumentService {
 
 
     }
+
+
 
 
 }
