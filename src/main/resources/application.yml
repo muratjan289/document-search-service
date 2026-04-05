@@ -20,6 +20,12 @@ spring:
     change-log: classpath:db/changelog/db.changelog-master.yaml
     enabled: true
 
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+
 server:
   port: 8080
 
@@ -33,3 +39,4 @@ management:
 logging:
   level:
     liquibase: DEBUG
+

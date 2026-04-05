@@ -1,6 +1,7 @@
 package com.murat.documentsearchservice.service;
 
 
+import com.murat.documentsearchservice.config.DocumentIndexEventProducer;
 import com.murat.documentsearchservice.dto.CreateDocumentRequest;
 import com.murat.documentsearchservice.dto.DocumentPageResponse;
 import com.murat.documentsearchservice.dto.DocumentResponse;
@@ -24,6 +25,7 @@ import java.util.UUID;
 public class DocumentService {
 
     private final DocumentRepository documentRepository;
+    private final DocumentIndexEventProducer documentIndexEventProducer;
 
     public DocumentResponse create(CreateDocumentRequest request) {
         Instant now = Instant.now();
@@ -40,7 +42,7 @@ public class DocumentService {
                 .build();
 
         DocumentEntity saved = documentRepository.save(entity);
-
+        documentIndexEventProducer.publishDocumentCreated(saved.getId());
         return mapToResponse(saved);
     }
 
@@ -73,6 +75,7 @@ public class DocumentService {
         documentEntity.setUpdatedAt(Instant.now());
 
         DocumentEntity updated = documentRepository.save(documentEntity);
+        documentIndexEventProducer.publishDocumentUpdated(updated.getId());
 
         return mapToResponse(updated);
 
