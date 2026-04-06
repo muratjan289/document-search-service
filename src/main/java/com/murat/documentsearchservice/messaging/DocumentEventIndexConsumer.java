@@ -1,7 +1,7 @@
-package com.murat.documentsearchservice.config;
+package com.murat.documentsearchservice.messaging;
 
 
-import com.murat.documentsearchservice.messaging.DocumentIndexEvent;
+import com.murat.documentsearchservice.config.RabbitConfig;
 import com.murat.documentsearchservice.service.IndexingService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

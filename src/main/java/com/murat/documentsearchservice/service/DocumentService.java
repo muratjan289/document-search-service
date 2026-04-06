@@ -1,7 +1,7 @@
 package com.murat.documentsearchservice.service;
 
 
-import com.murat.documentsearchservice.config.DocumentIndexEventProducer;
+import com.murat.documentsearchservice.messaging.DocumentIndexEventProducer;
 import com.murat.documentsearchservice.dto.CreateDocumentRequest;
 import com.murat.documentsearchservice.dto.DocumentPageResponse;
 import com.murat.documentsearchservice.dto.DocumentResponse;
@@ -15,7 +15,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
-import javax.print.Doc;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -87,6 +86,45 @@ public class DocumentService {
 
         return mapToResponse(entity);
     }
+
+    //reindex in elasticsearch the document with id
+    public DocumentResponse reindexDocument(UUID documentId) {
+        DocumentEntity entity = documentRepository.findById(documentId)
+                .orElseThrow(() -> new DocumentNotFoundException(documentId));
+
+        entity.setStatus(DocumentStatus.INDEX_PENDING);
+        entity.setUpdatedAt(Instant.now());
+
+        DocumentEntity updated = documentRepository.save(entity);
+        documentIndexEventProducer.publishDocumentReindexRequested(updated.getId());
+
+        return mapToResponse(updated);
+    }
+
+    public void reindexAllDocuments(){
+        int page = 0;
+        int size = 100;
+
+        Page<DocumentEntity> documentPage;
+        do{
+            documentPage = documentRepository.findAll(PageRequest.of(page, size));
+            Instant now = Instant.now();
+
+            for(DocumentEntity entity : documentPage.getContent()) {
+                entity.setStatus((DocumentStatus.INDEX_PENDING));
+                entity.setUpdatedAt(now);
+            }
+            documentRepository.saveAll(documentPage.getContent());
+
+            for (DocumentEntity entity : documentPage.getContent()) {
+                documentIndexEventProducer.publishDocumentReindexRequested(entity.getId());
+            }
+
+            page ++;
+        } while(documentPage.hasNext());
+
+    }
+
 
     private DocumentResponse mapToResponse (DocumentEntity entity) {
         return DocumentResponse.builder()
