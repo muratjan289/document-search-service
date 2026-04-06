@@ -31,7 +31,7 @@ public class DocumentController {
         return documentService.getById(id);
     }
 
-
+   // GET /api/documents?page=0&size=10
     @GetMapping
     public DocumentPageResponse getDocuments(
             @RequestParam(defaultValue = "0") int page,
@@ -46,6 +46,17 @@ public class DocumentController {
             @Valid @RequestBody UpdateDocumentRequest request
     ) {
         return documentService.updateDocument(id,request);
+    }
+
+    @PostMapping("/{id}/reindex")
+    public DocumentResponse reindexDocument(@PathVariable UUID id){
+        return documentService.reindexDocument(id);
+    }
+
+    @PostMapping("/reindex-all")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public void reindexAllDocuments() {
+        documentService.reindexAllDocuments();
     }
 
 
