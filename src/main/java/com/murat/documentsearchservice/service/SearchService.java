@@ -1,10 +1,12 @@
 package com.murat.documentsearchservice.service;
 
 import co.elastic.clients.elasticsearch._types.query_dsl.Query;
+import com.murat.documentsearchservice.config.CacheConfig;
 import com.murat.documentsearchservice.dto.DocumentResponse;
 import com.murat.documentsearchservice.dto.SearchPageResponse;
 import com.murat.documentsearchservice.elastic.DocumentIndexModel;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.elasticsearch.client.elc.NativeQuery;
 import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
@@ -24,6 +26,12 @@ public class SearchService {
 
     private final ElasticsearchOperations elasticsearchOperations;
 
+
+//    @org.springframework.cache.annotation.Cacheable(
+//            value = CacheConfig.SEARCH_CACHE,
+//            key = "T(String).valueOf(#query) + '|' + T(String).valueOf(#documentType) + '|' + T(String).valueOf(#jurisdiction) + '|' + #page + '|' + #size"
+//    )
+    @Cacheable(value = CacheConfig.SEARCH_CACHE)
     public SearchPageResponse search(String query, String documentType, String jurisdiction, int page, int size){
         List<Query>  mustQueries = new ArrayList<>();
         List<Query> filterQueries = new ArrayList<>();

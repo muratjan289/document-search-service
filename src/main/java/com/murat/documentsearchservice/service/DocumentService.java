@@ -1,6 +1,7 @@
 package com.murat.documentsearchservice.service;
 
 
+import com.murat.documentsearchservice.config.CacheConfig;
 import com.murat.documentsearchservice.messaging.DocumentIndexEventProducer;
 import com.murat.documentsearchservice.dto.CreateDocumentRequest;
 import com.murat.documentsearchservice.dto.DocumentPageResponse;
@@ -11,6 +12,7 @@ import com.murat.documentsearchservice.entity.DocumentStatus;
 import com.murat.documentsearchservice.exception.DocumentNotFoundException;
 import com.murat.documentsearchservice.repository.DocumentRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -26,6 +28,7 @@ public class DocumentService {
     private final DocumentRepository documentRepository;
     private final DocumentIndexEventProducer documentIndexEventProducer;
 
+    @CacheEvict(value = CacheConfig.SEARCH_CACHE, allEntries = true)
     public DocumentResponse create(CreateDocumentRequest request) {
         Instant now = Instant.now();
 
@@ -62,6 +65,7 @@ public class DocumentService {
                 .build();
     }
 
+    @CacheEvict(value = CacheConfig.SEARCH_CACHE, allEntries = true)
     public DocumentResponse updateDocument(UUID documentId, UpdateDocumentRequest request) {
         DocumentEntity documentEntity = documentRepository.findById(documentId)
                 .orElseThrow(() -> new DocumentNotFoundException(documentId));
@@ -88,6 +92,7 @@ public class DocumentService {
     }
 
     //reindex in elasticsearch the document with id
+    @CacheEvict(value = CacheConfig.SEARCH_CACHE, allEntries = true)
     public DocumentResponse reindexDocument(UUID documentId) {
         DocumentEntity entity = documentRepository.findById(documentId)
                 .orElseThrow(() -> new DocumentNotFoundException(documentId));
@@ -101,6 +106,7 @@ public class DocumentService {
         return mapToResponse(updated);
     }
 
+    @CacheEvict(value = CacheConfig.SEARCH_CACHE, allEntries = true)
     public void reindexAllDocuments(){
         int page = 0;
         int size = 100;

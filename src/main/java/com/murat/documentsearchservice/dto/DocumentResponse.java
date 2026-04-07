@@ -6,12 +6,15 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.io.Serializable;
 import java.time.Instant;
 import java.util.UUID;
 
 @Getter
 @Builder
-public class DocumentResponse {
+public class DocumentResponse implements Serializable {
+    private static final long serialVersionUID = 1L;
+
 
 
     private UUID id;
